@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OutfitYou - AI Personal Stylist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        /* Default Light Theme */
+        --c-white: 255 255 255;
+        --c-black: 0 0 0;
+        
+        --c-slate-50: 248 250 252;
+        --c-slate-100: 241 245 249;
+        --c-slate-200: 226 232 240;
+        --c-slate-300: 203 213 225;
+        --c-slate-400: 148 163 184;
+        --c-slate-500: 100 116 139;
+        --c-slate-600: 71 85 105;
+        --c-slate-700: 51 65 85;
+        --c-slate-800: 30 41 59;
+        --c-slate-900: 15 23 42;
+
+        --c-brand-50: 240 244 255;
+        --c-brand-100: 224 234 255;
+        --c-brand-200: 200 217 254;
+        --c-brand-300: 164 191 254;
+        --c-brand-400: 123 158 252;
+        --c-brand-500: 84 123 248;
+        --c-brand-600: 53 87 239;
+        --c-brand-700: 39 65 212;
+        --c-brand-800: 35 52 172;
+        --c-brand-900: 33 47 136;
+      }
+
+      [data-theme='dark'] {
+        --c-white: 30 41 59; /* slate-800 for cards */
+        --c-black: 255 255 255;
+
+        --c-slate-50: 15 23 42; /* slate-900 for bg */
+        --c-slate-100: 30 41 59; /* slate-800 */
+        --c-slate-200: 51 65 85;
+        --c-slate-300: 71 85 105;
+        --c-slate-400: 148 163 184;
+        --c-slate-500: 148 163 184;
+        --c-slate-600: 203 213 225;
+        --c-slate-700: 226 232 240;
+        --c-slate-800: 241 245 249;
+        --c-slate-900: 248 250 252; /* Light text */
+
+        --c-brand-50: 30 41 59;
+        --c-brand-100: 23 37 84;
+        --c-brand-200: 30 58 138;
+        --c-brand-300: 37 99 235;
+        --c-brand-400: 59 130 246;
+        --c-brand-500: 96 165 250;
+        --c-brand-600: 59 130 246; /* Lighter blue for dark mode */
+        --c-brand-700: 37 99 235;
+        --c-brand-800: 29 78 216;
+        --c-brand-900: 30 58 138;
+      }
+
+      [data-theme='christmas'] {
+        --c-white: 255 255 255;
+        --c-black: 0 0 0;
+
+        --c-slate-50: 254 242 242; /* Red-50 */
+        --c-slate-100: 255 228 230; /* Rose-100 */
+        --c-slate-200: 254 202 202;
+        --c-slate-300: 252 165 165;
+        --c-slate-400: 248 113 113;
+        --c-slate-500: 120 53 15; /* Brownish */
+        --c-slate-600: 153 27 27; /* Red-800 */
+        --c-slate-700: 127 29 29;
+        --c-slate-800: 6 78 59; /* Emerald-900 (Secondary Text) */
+        --c-slate-900: 22 101 52; /* Green-800 (Main Text) */
+
+        /* Brand becomes Holiday Red */
+        --c-brand-50: 255 241 242;
+        --c-brand-100: 255 228 230;
+        --c-brand-200: 254 205 211;
+        --c-brand-300: 253 164 175;
+        --c-brand-400: 251 113 133;
+        --c-brand-500: 244 63 94;
+        --c-brand-600: 225 29 72; /* Rose-600 */
+        --c-brand-700: 190 18 60;
+        --c-brand-800: 159 18 57;
+        --c-brand-900: 136 19 55;
+      }
+
+      body {
+        background-color: rgb(var(--c-slate-50));
+        color: rgb(var(--c-slate-900));
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        transition: background-color 0.3s ease, color 0.3s ease;
+      }
+      /* Clean Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgb(var(--c-slate-300)); 
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgb(var(--c-slate-400));
+      }
+      .glass-panel {
+        background: rgba(var(--c-white), 0.85);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(var(--c-slate-200), 0.5);
+      }
+
+      /* Snowflake Animation for Christmas */
+      .snowflake {
+        position: fixed;
+        top: -10px;
+        color: #dbeafe;
+        font-size: 1em;
+        font-family: Arial;
+        text-shadow: 0 0 1px #000;
+        user-select: none;
+        z-index: 1;
+        pointer-events: none;
+        animation-name: snowflakes-fall, snowflakes-shake;
+        animation-duration: 10s, 3s;
+        animation-timing-function: linear, ease-in-out;
+        animation-iteration-count: infinite, infinite;
+        opacity: 0.6;
+      }
+      @keyframes snowflakes-fall {
+        0% { top: -10% }
+        100% { top: 100% }
+      }
+      @keyframes snowflakes-shake {
+        0% { transform: translateX(0px) }
+        50% { transform: translateX(80px) }
+        100% { transform: translateX(0px) }
+      }
+    </style>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Inter', 'sans-serif'],
+            },
+            colors: {
+              white: 'rgb(var(--c-white) / <alpha-value>)',
+              black: 'rgb(var(--c-black) / <alpha-value>)',
+              brand: {
+                50: 'rgb(var(--c-brand-50) / <alpha-value>)', 
+                100: 'rgb(var(--c-brand-100) / <alpha-value>)',
+                200: 'rgb(var(--c-brand-200) / <alpha-value>)',
+                300: 'rgb(var(--c-brand-300) / <alpha-value>)',
+                400: 'rgb(var(--c-brand-400) / <alpha-value>)',
+                500: 'rgb(var(--c-brand-500) / <alpha-value>)', 
+                600: 'rgb(var(--c-brand-600) / <alpha-value>)', 
+                700: 'rgb(var(--c-brand-700) / <alpha-value>)',
+                800: 'rgb(var(--c-brand-800) / <alpha-value>)',
+                900: 'rgb(var(--c-brand-900) / <alpha-value>)',
+                950: 'rgb(var(--c-brand-900) / <alpha-value>)', // reuse 900 for now
+              },
+              slate: {
+                50: 'rgb(var(--c-slate-50) / <alpha-value>)',
+                100: 'rgb(var(--c-slate-100) / <alpha-value>)',
+                200: 'rgb(var(--c-slate-200) / <alpha-value>)',
+                300: 'rgb(var(--c-slate-300) / <alpha-value>)',
+                400: 'rgb(var(--c-slate-400) / <alpha-value>)',
+                500: 'rgb(var(--c-slate-500) / <alpha-value>)',
+                600: 'rgb(var(--c-slate-600) / <alpha-value>)',
+                700: 'rgb(var(--c-slate-700) / <alpha-value>)',
+                800: 'rgb(var(--c-slate-800) / <alpha-value>)', 
+                900: 'rgb(var(--c-slate-900) / <alpha-value>)',
+              }
+            },
+            boxShadow: {
+              'soft': '0 2px 10px rgba(0, 0, 0, 0.03)',
+              'card': '0 0 0 1px rgba(var(--c-slate-200), 0.5), 0 4px 12px rgba(0,0,0,0.05)',
+              'hover': '0 0 0 1px rgba(var(--c-brand-600), 0.1), 0 12px 32px -4px rgba(var(--c-brand-600), 0.15)',
+              'glow': '0 0 20px rgba(var(--c-brand-600), 0.4)',
+            },
+            animation: {
+              'fade-in': 'fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
+              'slide-up': 'slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
+              'gradient-xy': 'gradient-xy 6s ease infinite',
+              'float': 'float 6s ease-in-out infinite',
+              'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              },
+              slideUp: {
+                '0%': { opacity: '0', transform: 'translateY(16px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              },
+              'gradient-xy': {
+                '0%, 100%': {
+                    'background-size': '200% 200%',
+                    'background-position': 'left center'
+                },
+                '50%': {
+                    'background-size': '200% 200%',
+                    'background-position': 'right center'
+                }
+              },
+              float: {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-10px)' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.2.1/",
+    "lucide-react": "https://esm.sh/lucide-react@^0.559.0",
+    "@google/genai": "https://esm.sh/@google/genai@^1.32.0",
+    "react/": "https://esm.sh/react@^19.2.1/",
+    "react": "https://esm.sh/react@^19.2.1"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
